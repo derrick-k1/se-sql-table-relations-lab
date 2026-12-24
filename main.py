@@ -10,12 +10,23 @@ conn = sqlite3.connect('data.sqlite')
 pd.read_sql("""SELECT * FROM sqlite_master""", conn)
 
 # STEP 1
-# Replace None with your code
-df_boston = None
+# First and last names for employees in the Boston office
+df_boston = pd.read_sql("""
+    SELECT e.firstName, e.lastName
+    FROM employees e
+    JOIN offices o USING (officeCode)
+    WHERE o.city = 'Boston'
+""", conn)
 
 # STEP 2
-# Replace None with your code
-df_zero_emp = None
+# Check if any offices have zero employees
+df_zero_emp = pd.read_sql("""
+    SELECT o.officeCode, o.city, COUNT(e.employeeNumber) AS n_employees
+    FROM offices o
+    LEFT JOIN employees e USING (officeCode)
+    GROUP BY o.officeCode
+    HAVING n_employees = 0
+""", conn)
 
 # STEP 3
 # Replace None with your code
