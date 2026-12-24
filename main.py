@@ -99,7 +99,22 @@ df_customers = pd.read_sql("""
 """, conn)
 
 # STEP 10
-# Replace None with your code
-df_under_20 = None
+# Employees who sold products ordered by fewer than 20 distinct customers
+df_under_20 = pd.read_sql("""
+    SELECT DISTINCT e.employeeNumber, e.firstName, e.lastName, off.city, off.officeCode
+    FROM employees e
+    JOIN offices off USING (officeCode)
+    JOIN customers c ON e.employeeNumber = c.salesRepEmployeeNumber
+    JOIN orders o USING (customerNumber)
+    JOIN orderdetails od USING (orderNumber)
+    WHERE od.productCode IN (
+        SELECT productCode
+        FROM orderdetails
+        JOIN orders USING (orderNumber)
+        GROUP BY productCode
+        HAVING COUNT(DISTINCT customerNumber) < 20
+    )
+    ORDER BY e.lastName
+""", conn)
 
 conn.close()
