@@ -48,8 +48,13 @@ df_contacts = pd.read_sql("""
 """, conn)
 
 # STEP 5
-# Replace None with your code
-df_payment = None
+# Customer payments sorted descending by numeric amount
+df_payment = pd.read_sql("""
+    SELECT c.contactFirstName, c.contactLastName, p.amount, p.paymentDate
+    FROM customers c
+    JOIN payments p USING (customerNumber)
+    ORDER BY CAST(p.amount AS FLOAT) DESC
+""", conn)
 
 # STEP 6
 # Replace None with your code
