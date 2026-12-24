@@ -78,12 +78,25 @@ df_product_sold = pd.read_sql("""
 """, conn)
 
 # STEP 8
-# Replace None with your code
-df_total_customers = None
+# Distinct customers per product, sorted by highest number of purchasers
+df_total_customers = pd.read_sql("""
+    SELECT p.productName, p.productCode, COUNT(DISTINCT o.customerNumber) AS numpurchasers
+    FROM products p
+    JOIN orderdetails od USING (productCode)
+    JOIN orders o USING (orderNumber)
+    GROUP BY p.productCode
+    ORDER BY numpurchasers DESC
+""", conn)
 
 # STEP 9
-# Replace None with your code
-df_customers = None
+# Number of customers per office
+df_customers = pd.read_sql("""
+    SELECT o.officeCode, o.city, COUNT(c.customerNumber) AS n_customers
+    FROM offices o
+    JOIN employees e USING (officeCode)
+    JOIN customers c ON e.employeeNumber = c.salesRepEmployeeNumber
+    GROUP BY o.officeCode
+""", conn)
 
 # STEP 10
 # Replace None with your code
