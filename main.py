@@ -57,12 +57,25 @@ df_payment = pd.read_sql("""
 """, conn)
 
 # STEP 6
-# Replace None with your code
-df_credit = None
+# Employees whose customers average over 90k credit limit
+df_credit = pd.read_sql("""
+    SELECT e.employeeNumber, e.firstName, e.lastName, COUNT(c.customerNumber) AS numcustomers
+    FROM employees e
+    JOIN customers c ON e.employeeNumber = c.salesRepEmployeeNumber
+    GROUP BY e.employeeNumber
+    HAVING AVG(c.creditLimit) > 90000
+    ORDER BY numcustomers DESC
+""", conn)
 
 # STEP 7
-# Replace None with your code
-df_product_sold = None
+# Product order counts and total units sold, sorted highest to lowest
+df_product_sold = pd.read_sql("""
+    SELECT p.productName, COUNT(od.orderNumber) AS numorders, SUM(od.quantityOrdered) AS totalunits
+    FROM products p
+    JOIN orderdetails od USING (productCode)
+    GROUP BY p.productCode
+    ORDER BY totalunits DESC
+""", conn)
 
 # STEP 8
 # Replace None with your code
